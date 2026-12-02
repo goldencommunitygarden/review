@@ -400,7 +400,7 @@ function paintHero(){
   const sv = seasonValue(), vn = $("#valueNote");
   if(sv && sv.hours){
     $("#pills").insertAdjacentHTML("beforeend", `<span class="pill">About <b>${money(sv.value)}</b> of volunteer time logged so far</span>`);
-    vn.textContent = `That's ${sv.hours.toLocaleString("en-US")} hours at ${money(REQ.rate)} per volunteer hour: ${REQ.workdayHours} hours for each person at a workday` +
+    vn.innerHTML = `That's ${sv.hours.toLocaleString("en-US")} hours at <a href="https://independentsector.org/research/value-of-volunteer-time/" target="_blank" rel="noopener">${money(REQ.rate)} per volunteer hour</a> (Colorado estimate, Independent Sector): ${REQ.workdayHours} hours for each person at a workday` +
       (REQ.compostHours ? `, ${REQ.compostHours} hours for each completed composting week` : "") +
       `, plus the extra hours gardeners logged and our community partners' hours. Where a plot hasn't told us how many people came to a workday, we count one, so the real total is likely higher.`;
     vn.style.display = "";
