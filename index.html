@@ -167,6 +167,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 .cnt{display:grid;grid-template-columns:1fr 84px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .cnt input{padding:8px 10px;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.bar .wrap{gap:6px}.bar .search{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -182,7 +183,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
     <div class="pills" id="pills"></div>
     <p class="soft" id="valueNote" style="display:none;margin:10px 0 0;max-width:70ch"></p>
     <div class="how">
-      <div><span class="n">1</span><h3>Find your plot</h3><p>Search by plot number or name, then tap your card and choose "Is this your plot?"</p></div>
+      <div><span class="n">1</span><h3>Find your plot</h3><p>Type your first name or plot number, then tap your card.</p></div>
       <div><span class="n">2</span><h3>Check your record</h3><p>Blank means <i>not recorded</i>, not "didn't help." Add anything we missed.</p></div>
       <div><span class="n">3</span><h3>Tell us about <span class="ny">2027</span></h3><p>Pick the ways you'd like to pitch in next season. It takes about 3 minutes.</p></div>
     </div>
@@ -202,25 +203,15 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
   </svg>
 </header>
 
-<section class="wrap" id="events" style="padding:26px 20px 6px">
-  <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:space-between">
-    <div><h2 style="font-size:28px">Garden events</h2>
-    <p class="soft" style="margin:4px 0 0;max-width:62ch">Workdays, evening sessions and potlucks. Subscribe once and new events, changes and cancellations show up in your own calendar.</p></div>
-    <div class="subs">
-      <a class="btn primary" target="_blank" rel="noopener" id="subGoogle">Subscribe in Google Calendar</a>
-      <a class="btn ghost" id="subApple">Apple / Outlook</a>
-    </div></div>
-  <h3 class="evh">Coming up</h3><div class="evgrid" id="upcoming"></div>
-  <details class="evpast" id="moreUpWrap"><summary><span class="soft" style="font-weight:600;color:var(--moss)">More upcoming events</span></summary><div class="evgrid" id="moreUp" style="margin-top:10px"></div></details>
-  <details class="evpast"><summary><h3 class="evh" style="display:inline">This season so far</h3> <span class="soft">: tap to show</span></summary><div class="evgrid" id="pastEvents"></div></details>
-</section>
+
 
 <div class="bar">
   <div class="wrap">
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7A836F" d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-      <span class="sr">Find your plot</span><input id="q" type="search" placeholder="Find your plot or name, e.g. 27A or Jane" autocomplete="off"></label>
-    <div class="seg" role="group" aria-label="Neighborhood" id="areas"></div>
+      <span class="sr">Find your plot</span><input id="q" type="search" placeholder="First name or plot number" autocomplete="off"></label>
+    <details style="flex:0 1 auto"><summary class="soft" style="cursor:pointer">Browse by neighborhood</summary><div class="seg" role="group" aria-label="Neighborhood" id="areas"></div></details>
     <div class="seg" role="group" aria-label="Season" id="seasons"></div>
+    <p class="soft" style="flex-basis:100%;margin:0">Type the first few letters of your first name or your plot number.</p>
   </div>
 </div>
 
@@ -233,6 +224,19 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
   </div>
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
+
+<section class="wrap" id="events" style="padding:26px 20px 6px">
+  <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:space-between">
+    <div><h2 style="font-size:28px">Garden events</h2>
+    <p class="soft" style="margin:4px 0 0;max-width:62ch">Workdays, evening sessions and potlucks. Subscribe once and new events, changes and cancellations show up in your own calendar.</p></div>
+    <div class="subs">
+      <a class="btn primary" target="_blank" rel="noopener" id="subGoogle">Subscribe in Google Calendar</a>
+      <a class="btn ghost" id="subApple">Apple / Outlook</a>
+    </div></div>
+  <h3 class="evh">Coming up</h3><div class="evgrid" id="upcoming"></div>
+  <details class="evpast" id="moreUpWrap"><summary><span class="soft" style="font-weight:600;color:var(--moss)">More upcoming events</span></summary><div class="evgrid" id="moreUp" style="margin-top:10px"></div></details>
+  <details class="evpast"><summary><h3 class="evh" style="display:inline">This season so far</h3> <span class="soft">: tap to show</span></summary><div class="evgrid" id="pastEvents"></div></details>
+</section>
 
 <section class="wrap" id="partners" style="padding-bottom:36px">
   <h2 style="font-size:28px">Community partners</h2>
@@ -400,7 +404,7 @@ function paintHero(){
   const sv = seasonValue(), vn = $("#valueNote");
   if(sv && sv.hours){
     $("#pills").insertAdjacentHTML("beforeend", `<span class="pill">About <b>${money(sv.value)}</b> of volunteer time logged so far</span>`);
-    vn.innerHTML = `That's ${sv.hours.toLocaleString("en-US")} hours at <a href="https://independentsector.org/research/value-of-volunteer-time/" target="_blank" rel="noopener">${money(REQ.rate)} per volunteer hour</a> (Colorado estimate, Independent Sector): ${REQ.workdayHours} hours for each person at a workday` +
+    vn.innerHTML = `That's ${sv.hours.toLocaleString("en-US")} hours at <a href="https://independentsector.org/research/value-of-volunteer-time/" target="_blank" rel="noopener">${money(REQ.rate)} per volunteer hour</a> (Independent Sector): ${REQ.workdayHours} hours for each person at a workday` +
       (REQ.compostHours ? `, ${REQ.compostHours} hours for each completed composting week` : "") +
       `, plus the extra hours gardeners logged and our community partners' hours. Where a plot hasn't told us how many people came to a workday, we count one, so the real total is likely higher.`;
     vn.style.display = "";
@@ -438,7 +442,7 @@ function card(p){
     ${contrib}
     ${nothing ? `<div class="soft">Nothing recorded yet.</div>` : ""}
     <div class="chips">${p.compost!=="none_assigned"?`<span class="chip ${cp.c}">${esc(cp.t)}</span>`:""}${reviewChip(p)}</div>
-    <span class="cta">View card &rarr;</span>
+    <span class="cta">View contributions &rarr;</span>
   </button>`;
 }
 function stewardCard(x){
@@ -449,14 +453,14 @@ function stewardCard(x){
     ${(x.others||[]).length?`<div class="chips">${x.others.map(o=>`<span class="chip green">${esc(o)}</span>`).join("")}</div>`:""}
     ${!(x.events||[]).length && !(x.others||[]).length ? `<div class="soft">Doesn't hold a plot. Helps keep the whole garden running.</div>` : ""}
     <div class="chips">${x.reviewed?`<span class="chip green">Reviewed by steward</span>`:`<span class="chip">Not yet reviewed</span>`}</div>
-    <span class="cta">View card &rarr;</span></button>`;
+    <span class="cta">View contributions &rarr;</span></button>`;
 }
 function render(){
   const st = STEWARDS.filter(x => area==="All" && (!query || (x.gardeners+" "+x.role+" steward").toLowerCase().includes(query)));
   const list0 = plots.filter(p => (area==="All"||p.area===area) &&
     (!query || p.id.toLowerCase().includes(query) || (p.gardeners+" "+(p.role||"")).toLowerCase().includes(query)));
   const list = list0.filter(p=>p.role).concat(list0.filter(p=>!p.role));
-  $("#grid").innerHTML = (list.length || st.length) ? list.map(card).join("") + st.map(stewardCard).join("") : `<div class="empty">No plot matches “${esc(query)}”. Try a plot number like 27A.</div>`;
+  $("#grid").innerHTML = (list.length || st.length) ? list.map(card).join("") + st.map(stewardCard).join("") : `<div class="empty">No plot matches “${esc(query)}”. Try the first few letters of your first name or a plot number like 27A.</div>`;
 }
 $("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if(!c) return; if(c.dataset.steward) openSteward(c.dataset.steward); else openPlot(c.dataset.id, true); });
 function openSteward(key){ const x = STEWARDS.find(s=>s.id===key); if(!x) return; cur = x;
@@ -573,6 +577,7 @@ function recordView(){
     ? `<div class="chips">${[...cur.others, ...cur.compostActivity].map(o=>`<span class="chip green">${esc(o)}</span>`).join("")}</div>`
     : `<p class="soft" style="margin:0">None recorded yet.</p>`;
   return `<div class="sh-body">
+    ${canEdit()?`<div class="sec"><button class="btn primary block" onclick="go(1)">${cur.steward?"Is this you?":"Is this your plot?"} Review your contributions &rarr;</button></div>`:""}
     ${hasNotes(cur)?`<div class="sec"><h3>From the gardeners</h3><div class="notes">${NOTE_FIELDS.filter(([k])=>cur.notes[k]).map(([k,l])=>`<div class="nt"><span>${esc(l)}</span>${esc(cur.notes[k])}</div>`).join("")}</div></div>`:""}
     <div class="sec"><h3>Scheduled events attended</h3>${evs}</div>
     <div class="sec"><h3>Other contributions</h3>${oth}</div>
@@ -580,23 +585,21 @@ function recordView(){
     ${cur.steward?"":`<div class="sec"><h3>Where it is</h3><div class="mapwrap"><img src="${MAP.img}" alt="Map with plot ${esc(cur.id)} marked">${pinsFor(cur.id).map(([x,y])=>`<span class="pin" style="left:${x}%;top:${y}%"></span>`).join("")}</div>
       ${pinsFor(cur.id).length?"":`<p class="soft" style="margin:6px 0 0">Plot ${esc(cur.id)} isn't labeled on this older map; it's in the ${NB[cur.area]} neighborhood.</p>`}</div>`}
     <div class="sec"><h3>Record status</h3><div class="chips">${reviewChip(cur)}</div></div>
-    ${!canEdit() ? `<p class="soft" style="margin-top:6px">${esc(SEASON)} is a past season, so this card is read-only.</p>` : st.reveal ? `<div class="mine">
-      <h3>${cur.steward?"Update your card":"Your plot"}</h3>
-      <p class="soft" style="margin:0 0 10px">Everyone is being asked to review their record, even if it's blank. Changes show on your card a few minutes after you submit.</p>
+    ${!canEdit() ? `<p class="soft" style="margin-top:6px">${esc(SEASON)} is a past season, so this card is read-only.</p>` : `<div class="mine">
       <div class="acts">
-        <button class="btn primary block" onclick="go(1)">Review my record</button>
         ${WEBAPP?`<button class="btn ghost block" onclick="setMode('notes')">${hasNotes(cur)?"Edit card notes":"Add card notes"}</button>`:""}
         ${WEBAPP?`<button class="btn ghost block" onclick="setMode('feedback')">Send feedback about this page</button>`:""}
       </div>
       ${cur.steward?"":`<p class="soft" style="margin:10px 0 0">Tip: bookmark this card. Its link opens straight to plot ${esc(cur.id)}.</p>`}
-    </div>` : `<button class="mineq" onclick="st.reveal=true; drawSheet(); setTimeout(()=>document.querySelector('.mine')?.scrollIntoView({behavior:'smooth',block:'center'}),30)">${cur.steward?"Is this you?":"Is this your plot?"} Review, add notes or send feedback &rarr;</button>`}
+    </div>`}
   </div>`;
 }
+function legacyAccuracy(){ return reviewEvents().length || goodItems().length ? SPEC.accuracy.choices[1] : SPEC.accuracy.choices[2]; }
 function payload(kind){
   const base = {kind, season:CURRENT, plot:cur.id, name:st.name.trim()};
   if(kind==="notes") return Object.assign(base, Object.fromEntries(NOTE_FIELDS.map(([k])=>[k, (st.notes[k]||"").trim()])));
   if(kind==="feedback") return Object.assign(base, {feedback:st.feedback.trim()});
-  return Object.assign(base, {accuracy:st.accuracy||"", events:reviewEvents(), kinds:[...new Set(goodItems().map(it=>it.kind).filter(Boolean))],
+  return Object.assign(base, {accuracy:legacyAccuracy(), events:reviewEvents(), kinds:[...new Set(goodItems().map(it=>it.kind).filter(Boolean))],
     items:goodItems().map(it=>({kind:it.kind, what:it.what.trim(), date:it.date, hours:parseFloat(it.hours)||0})),
     describe:goodItems().map(itemLine).join("\n"), hours:goodItems().length?String(totalHours()):"", compost:st.compost||"", compostWhen:(st.compostWhen||"").trim(),
     explain:(st.explain||"").trim(), interests:[...st.y2027]});
@@ -672,17 +675,13 @@ function opt(group, val, label, sub, radio, cat){
 function pick(g, v, radio){ if(radio) st[g]=v; else st[g].has(v)?st[g].delete(v):st[g].add(v); drawSheet(); }
 function bind(id, key){ const el = document.getElementById(id); if(el) el.addEventListener("input", e => { st[key] = e.target.value; const nb = document.getElementById("nextBtn"); if(nb && key==="name") nb.disabled = !st.name.trim(); }); }
 
-const ALL_STEPS = ["accuracy","add","compost","y2027","send"];
+const ALL_STEPS = ["add","compost","y2027","send"];
 let STEPS = ALL_STEPS;
 function stepView(){
   STEPS = cur.steward ? ALL_STEPS.filter(k=>k!=="compost") : ALL_STEPS;
   const k = STEPS[step-1], bar = `<div class="steps">${STEPS.map((_,i)=>`<i class="${i<step?"on":""}"></i>`).join("")}</div>`;
   let body = "", canNext = true;
-  if(k==="accuracy"){
-    body = `<p class="q">Does your ${esc(CURRENT)} record look right?</p><p class="qhelp">${cur.steward?"Think about everything you did for the garden this year.":"Think about everyone on plot "+esc(cur.id)+"."}</p>
-      <div class="opts">${SPEC.accuracy.choices.map(c=>opt("accuracy",c,c,null,true)).join("")}</div>`;
-    canNext = !!st.accuracy;
-  } else if(k==="add"){
+  if(k==="add"){
     const missing = DATA.events.filter(e => e.past && !cur.events.includes(e.key));
     body = `<p class="q">Anything we missed?</p><p class="qhelp">Tap any <b style="color:var(--moss-2)">workdays</b> or <b style="color:#7A5310">social events</b> your plot attended that aren't on your record. Skip this step if there's nothing to add.</p>
       <div class="opts" style="max-height:300px;overflow:auto;padding-right:4px">${missing.map(e=>opt("events",e.key,e.label,[e.cat==="social"?"Social event":"Workday", e.start&&e.start!=="00:00"?timeRange(e):""].filter(Boolean).join(" · "),false,e.cat)).join("")}</div>
@@ -766,7 +765,7 @@ function drawSheet(){ saveInputs(); $("#sheet").innerHTML = head() + (mode==="do
   const nm = document.getElementById("nm"); if(nm) nm.addEventListener("input", ()=>{ const su = document.getElementById("sum"); if(su) su.textContent = summaryText(); });
 }
 function summaryText(){
-  const L = [`${cur.steward?"Steward":"Plot "+cur.id}: ${st.name || "(your name)"}`, `Record: ${st.accuracy||"-"}`];
+  const L = [`${cur.steward?"Steward":"Plot "+cur.id}: ${st.name || "(your name)"}`];
   const who = k => (st.counts[k]||1) > 1 ? ` (${st.counts[k]} people)` : "";
   if(st.events.size) L.push("Missing events: " + [...st.events].map(k=>(EV[k]?EV[k].label:k) + who(k)).join("; "));
   const more = Object.keys(st.counts).filter(k=>cur.events.includes(k) && st.counts[k] > ppl(cur,k));
@@ -782,7 +781,7 @@ function summaryText(){
 function formUrl(){
   const E = FORM.entries, q = [];
   const add = (k,v) => { if(E[k] && v!=null && v!=="") q.push(E[k]+"="+encodeURIComponent(v)); };
-  add("plot",cur.id); add("name",st.name.trim()); add("accuracy",st.accuracy);
+  add("plot",cur.id); add("name",st.name.trim()); add("accuracy",legacyAccuracy());
   st.events.forEach(v=>add("events", EV[v] ? EV[v].label : v)); [...new Set(goodItems().map(it=>it.kind).filter(Boolean))].forEach(v=>add("kinds",v));
   add("describe", goodItems().map(itemLine).join("\n")); if(goodItems().length) add("hours", String(totalHours())); add("compost",st.compost); add("compostWhen", st.compostWhen.trim());
   add("explain",st.explain.trim()); st.y2027.forEach(v=>add("y2027",v));
