@@ -168,6 +168,12 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 .cnt input{padding:8px 10px;text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:640px){.bar .wrap{gap:6px}.bar .search{flex-basis:100%}}
+
+/* Compact entry point: optional explanations stay closed until requested. */
+.hero{padding:20px 0 12px}.hero h1{margin:8px 0 12px;font-size:clamp(28px,5.4vw,46px)}
+.introDetails{position:relative;z-index:1}.introDetails>summary{cursor:pointer;color:var(--moss);font-weight:600;padding:6px 0}.introDetails[open]>summary{margin-bottom:8px}
+.findHeading{flex:1 0 100%}.findHeading summary{font-family:Fraunces,Georgia,serif;font-size:24px;padding:0;color:var(--ink)}
+.findHeading .how{margin:8px 0}.bar{margin-top:0}.bar .search{flex-basis:100%}
 </style>
 </head>
 <body>
@@ -179,18 +185,12 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
       Golden Community Garden &middot; <span id="seasonLbl">2026</span> season
     </span>
     <h1>Thank you for growing this garden <em>together.</em></h1>
+    <details class="introDetails"><summary>About our volunteer contributions</summary>
     <p class="lede">Find your plot below to see what we've recorded for <span class="yr">2026</span>. Our records are incomplete, and our expectations weren't as clear as they should have been, so this is <b>not a compliance check</b>. It's a chance to set the record straight and make sure your work is recognized.</p>
     <div class="pills" id="pills"></div>
     <p class="soft" id="valueNote" style="display:none;margin:10px 0 0;max-width:70ch"></p>
-    <div class="how">
-      <div><span class="n">1</span><h3>Find your plot</h3><p>Type your first name or plot number, then tap your card.</p></div>
-      <div><span class="n">2</span><h3>Check your record</h3><p>Blank means <i>not recorded</i>, not "didn't help." Add anything we missed.</p></div>
-      <div><span class="n">3</span><h3>Tell us about <span class="ny">2027</span></h3><p>Pick the ways you'd like to pitch in next season. It takes about 3 minutes.</p></div>
-    </div>
-    <details class="mapcard" id="mapcard"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Garden map &amp; neighborhoods</h3> <span class="soft">: tap to show or hide</span></summary>
-      <p class="soft" style="margin:6px 0 0">The garden has three neighborhoods: West, North East and South East. Canyon Boulevard divides North East from South East. Tap any plot card below and its card shows where it is.</p>
-      <div class="mapwrap"><img id="mapImg" alt="Golden Community Garden plot map showing the West, North East and South East neighborhoods"></div>
     </details>
+
   </div>
   <svg class="sprig" viewBox="0 0 360 220" aria-hidden="true">
     <g fill="none" stroke="#3D5A36" stroke-width="2.2" stroke-linecap="round">
@@ -207,11 +207,18 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 
 <div class="bar">
   <div class="wrap">
+    <div class="findHeading"><details class="introDetails"><summary>Find your plot</summary>
+    <div class="how">
+      <div><span class="n">1</span><h3>Find your plot</h3><p>Type your first name or plot number, then tap your card.</p></div>
+      <div><span class="n">2</span><h3>Check your record</h3><p>Blank means <i>not recorded</i>, not "didn't help." Add anything we missed.</p></div>
+      <div><span class="n">3</span><h3>Tell us about <span class="ny">2027</span></h3><p>Pick the ways you'd like to pitch in next season. It takes about 3 minutes.</p></div>
+    </div>
+    </details></div>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7A836F" d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
       <span class="sr">Find your plot</span><input id="q" type="search" placeholder="First name or plot number" autocomplete="off"></label>
     <details style="flex:0 1 auto"><summary class="soft" style="cursor:pointer">Browse by neighborhood</summary><div class="seg" role="group" aria-label="Neighborhood" id="areas"></div></details>
     <div class="seg" role="group" aria-label="Season" id="seasons"></div>
-    <p class="soft" style="flex-basis:100%;margin:0">Type the first few letters of your first name or your plot number.</p>
+
   </div>
 </div>
 
@@ -224,6 +231,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
   </div>
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
+
+<section class="wrap" style="padding-bottom:12px">
+    <details class="mapcard" id="mapcard"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Garden map &amp; neighborhoods</h3> <span class="soft">: tap to show or hide</span></summary>
+      <p class="soft" style="margin:6px 0 0">The garden has three neighborhoods: West, North East and South East. Canyon Boulevard divides North East from South East. Tap any plot card below and its card shows where it is.</p>
+      <div class="mapwrap"><img id="mapImg" alt="Golden Community Garden plot map showing the West, North East and South East neighborhoods"></div>
+    </details>
+</section>
 
 <section class="wrap" id="events" style="padding:26px 20px 6px">
   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:space-between">
