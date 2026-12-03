@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
     </div>
     </details></div>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7A836F" d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-      <span class="sr">Find your plot</span><input id="q" type="search" placeholder="First name or plot number" autocomplete="off"></label>
+      <span class="sr">Find your plot</span><input id="q" type="search" placeholder="First name or plot (no spaces)" autocomplete="off"></label>
     <details id="mapcard" class="neighborhoodBrowse"><summary class="soft" style="cursor:pointer">Browse by neighborhood &amp; map</summary><div class="seg" role="group" aria-label="Neighborhood" id="areas"></div><div class="mapwrap"><img id="mapImg" alt="Golden Community Garden plot map showing the West, North East and South East neighborhoods"></div></details>
     <div class="seg" role="group" aria-label="Season" id="seasons"></div>
 
@@ -471,7 +471,7 @@ function render(){
   const list0 = plots.filter(p => (area==="All"||p.area===area) &&
     (!query || p.id.toLowerCase().includes(query) || (p.gardeners+" "+(p.role||"")).toLowerCase().includes(query)));
   const list = list0.filter(p=>p.role).concat(list0.filter(p=>!p.role));
-  $("#grid").innerHTML = (list.length || st.length) ? list.map(card).join("") + st.map(stewardCard).join("") : `<div class="empty">No plot matches “${esc(query)}”. Try the first few letters of your first name or a plot number like 27A.</div>`;
+  $("#grid").innerHTML = (list.length || st.length) ? list.map(card).join("") + st.map(stewardCard).join("") : `<div class="empty">No plot matches “${esc(query)}”. Try the first few letters of your first name or a plot number with no spaces, like 27A.</div>`;
 }
 $("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if(!c) return; if(c.dataset.steward) openSteward(c.dataset.steward); else openPlot(c.dataset.id, true); });
 function openSteward(key){ const x = STEWARDS.find(s=>s.id===key); if(!x) return; cur = x;
