@@ -174,6 +174,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 .introDetails{position:relative;z-index:1}.introDetails>summary{cursor:pointer;color:var(--moss);font-weight:600;padding:6px 0}.introDetails[open]>summary{margin-bottom:8px}
 .findHeading{flex:1 0 100%}.findHeading summary{font-family:Fraunces,Georgia,serif;font-size:24px;padding:0;color:var(--ink)}
 .findHeading .how{margin:8px 0}.bar{margin-top:0}.bar .search{flex-basis:100%}
+.neighborhoodBrowse{flex:0 1 auto;min-width:0}.neighborhoodBrowse[open]{flex:1 0 100%;max-width:100%}.neighborhoodBrowse .mapwrap{max-height:35vh;overflow:auto}.neighborhoodBrowse .seg{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -186,7 +187,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
     </span>
     <h1>Thank you for growing this garden <em>together.</em></h1>
     <details class="introDetails"><summary>About our volunteer contributions</summary>
-    <p class="lede">Find your plot below to see what we've recorded for <span class="yr">2026</span>. Our records are incomplete, and our expectations weren't as clear as they should have been, so this is <b>not a compliance check</b>. It's a chance to set the record straight and make sure your work is recognized.</p>
+    <p class="lede">Our goal is to protect and nurture our garden and everyone who enjoys it.</p>
+    <p class="lede" style="margin-top:8px">Help us recognize everyone's contributions in <span class="yr">2026</span> and discover ways to participate in <span class="ny">2027</span>. Our records are incomplete. Please add anything we've missed.</p>
     <div class="pills" id="pills"></div>
     <p class="soft" id="valueNote" style="display:none;margin:10px 0 0;max-width:70ch"></p>
     </details>
@@ -216,7 +218,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
     </details></div>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7A836F" d="M10 4a6 6 0 1 0 3.7 10.7l4.8 4.8 1.4-1.4-4.8-4.8A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
       <span class="sr">Find your plot</span><input id="q" type="search" placeholder="First name or plot number" autocomplete="off"></label>
-    <details style="flex:0 1 auto"><summary class="soft" style="cursor:pointer">Browse by neighborhood</summary><div class="seg" role="group" aria-label="Neighborhood" id="areas"></div></details>
+    <details id="mapcard" class="neighborhoodBrowse"><summary class="soft" style="cursor:pointer">Browse by neighborhood &amp; map</summary><div class="seg" role="group" aria-label="Neighborhood" id="areas"></div><div class="mapwrap"><img id="mapImg" alt="Golden Community Garden plot map showing the West, North East and South East neighborhoods"></div></details>
     <div class="seg" role="group" aria-label="Season" id="seasons"></div>
 
   </div>
@@ -232,12 +234,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
 
-<section class="wrap" style="padding-bottom:12px">
-    <details class="mapcard" id="mapcard"><summary style="cursor:pointer;list-style:none"><h3 style="display:inline">Garden map &amp; neighborhoods</h3> <span class="soft">: tap to show or hide</span></summary>
-      <p class="soft" style="margin:6px 0 0">The garden has three neighborhoods: West, North East and South East. Canyon Boulevard divides North East from South East. Tap any plot card below and its card shows where it is.</p>
-      <div class="mapwrap"><img id="mapImg" alt="Golden Community Garden plot map showing the West, North East and South East neighborhoods"></div>
-    </details>
-</section>
+
 
 <section class="wrap" id="events" style="padding:26px 20px 6px">
   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;justify-content:space-between">
@@ -562,7 +559,7 @@ async function loadLive(){
 
 /* ---------- plot sheet + guided review ---------- */
 let cur = null, st = null, step = 0, mode = "view";
-function freshState(reveal){ return {accuracy:null, events:new Set(), counts:{}, items:[], compost:null, compostWhen:"", explain:"", y2027:new Set(), name:"", reveal,
+function freshState(reveal){ return {accuracy:null, events:new Set(), counts:{}, items:[], compost:null, compostWhen:"", explain:"", thanks:"", y2027:new Set(), name:"", reveal,
   notes:Object.fromEntries(NOTE_FIELDS.map(([k])=>[k,""])), feedback:""}; }
 function openPlot(id, pushHash, reveal){
   cur = plots.find(p => p.id === id); if(!cur) return;
@@ -609,6 +606,7 @@ function recordView(){
   </div>`;
 }
 function legacyAccuracy(){ return reviewEvents().length || goodItems().length ? SPEC.accuracy.choices[1] : SPEC.accuracy.choices[2]; }
+function combinedExplain(){ return [(st.explain||"").trim(), (st.thanks||"").trim()?"Thank-you: "+st.thanks.trim():""].filter(Boolean).join("\n\n"); }
 function payload(kind){
   const base = {kind, season:CURRENT, plot:cur.id, name:st.name.trim()};
   if(kind==="notes") return Object.assign(base, Object.fromEntries(NOTE_FIELDS.map(([k])=>[k, (st.notes[k]||"").trim()])));
@@ -616,7 +614,7 @@ function payload(kind){
   return Object.assign(base, {accuracy:legacyAccuracy(), events:reviewEvents(), kinds:[...new Set(goodItems().map(it=>it.kind).filter(Boolean))],
     items:goodItems().map(it=>({kind:it.kind, what:it.what.trim(), date:it.date, hours:parseFloat(it.hours)||0})),
     describe:goodItems().map(itemLine).join("\n"), hours:goodItems().length?String(totalHours()):"", compost:st.compost||"", compostWhen:(st.compostWhen||"").trim(),
-    explain:(st.explain||"").trim(), interests:[...st.y2027]});
+    explain:combinedExplain(), interests:[...st.y2027]});
 }
 function reviewEvents(){
   const keys = new Set(st.events);
@@ -725,6 +723,7 @@ function stepView(){
   } else {
     body = `<p class="q">Last step: your name</p><p class="qhelp">${WEBAPP ? "Press <b>Save</b> and you're done. Your card updates within a few minutes." : FORM ? "We'll open a Google Form with your answers already filled in. Just press <b>Submit</b> at the bottom." : "Copy your review and email it to the garden."}</p>
       <label class="l" for="nm">Your name</label><input class="t" id="nm" autocomplete="name" value="${esc(st.name)}">
+      <label class="l" for="thanks">Is there someone at the garden you'd like to thank?</label><textarea id="thanks" placeholder="Optional">${esc(st.thanks)}</textarea>
       <label class="l">Your review</label><div class="summary" id="sum">${esc(summaryText())}</div>
       ${WEBAPP || FORM ? "" : `<p class="soft">Send it to <b>${GARDEN_EMAIL}</b> with subject “${cur.steward?"Steward":"Plot "+esc(cur.id)} review”.</p>`}
       <p class="soft" id="saveMsg" style="margin:10px 0 0"></p>`;
@@ -769,14 +768,14 @@ function go(n){ saveInputs(); mode = "view"; STEPS = cur.steward ? ALL_STEPS.fil
 function saveInputs(){ const g = id => document.getElementById(id);
   document.querySelectorAll("[data-i]").forEach(el => { const it = st.items[+el.dataset.i]; if(it) it[el.dataset.f] = el.value; });
   if(g("cw")) st.compostWhen = g("cw").value;
-  if(g("expl")) st.explain = g("expl").value; if(g("nm")) st.name = g("nm").value;
+  if(g("thanks")) st.thanks = g("thanks").value; if(g("expl")) st.explain = g("expl").value; if(g("nm")) st.name = g("nm").value;
   if(g("fb")) st.feedback = g("fb").value;
   document.querySelectorAll("[data-c]").forEach(el => { const n = Math.round(+el.value); st.counts[el.dataset.c] = n >= 1 ? Math.min(n, 20) : 1; });
   document.querySelectorAll("[data-n]").forEach(el => { st.notes[el.dataset.n] = el.value; }); }
 function drawSheet(){ saveInputs(); $("#sheet").innerHTML = head() + (mode==="done" ? doneView() : mode==="notes" ? notesView() : mode==="feedback" ? feedbackView() : step===0 ? recordView() : stepView());
-  bind("expl","explain"); bind("nm","name"); bind("cw","compostWhen");
+  bind("thanks","thanks"); bind("expl","explain"); bind("nm","name"); bind("cw","compostWhen");
   document.querySelectorAll("[data-i]").forEach(el => el.addEventListener("input", () => saveInputs()));
-  const nm = document.getElementById("nm"); if(nm) nm.addEventListener("input", ()=>{ const su = document.getElementById("sum"); if(su) su.textContent = summaryText(); });
+  ["nm","thanks"].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener("input", ()=>{ const su = document.getElementById("sum"); if(su) su.textContent = summaryText(); }); });
 }
 function summaryText(){
   const L = [`${cur.steward?"Steward":"Plot "+cur.id}: ${st.name || "(your name)"}`];
@@ -788,6 +787,7 @@ function summaryText(){
   if(goodItems().length) L.push("Total extra hours: " + totalHours());
   if(!cur.steward) L.push("Compost: " + (st.compost||"-") + (st.compostWhen.trim()?" ("+st.compostWhen.trim()+")":""));
   if(st.explain.trim()) L.push("Note to leadership: " + st.explain.trim());
+  if(st.thanks.trim()) L.push("Thank-you: " + st.thanks.trim());
   if(st.y2027.size) L.push(NEXT() + ": " + [...st.y2027].join("; "));
   if(!st.events.size && !goodItems().length && st.accuracy===SPEC.accuracy.choices[0]) L.push(SPEC.none.choices[0]);
   return L.join("\n");
@@ -798,7 +798,7 @@ function formUrl(){
   add("plot",cur.id); add("name",st.name.trim()); add("accuracy",legacyAccuracy());
   st.events.forEach(v=>add("events", EV[v] ? EV[v].label : v)); [...new Set(goodItems().map(it=>it.kind).filter(Boolean))].forEach(v=>add("kinds",v));
   add("describe", goodItems().map(itemLine).join("\n")); if(goodItems().length) add("hours", String(totalHours())); add("compost",st.compost); add("compostWhen", st.compostWhen.trim());
-  add("explain",st.explain.trim()); st.y2027.forEach(v=>add("y2027",v));
+  add("explain",combinedExplain()); st.y2027.forEach(v=>add("y2027",v));
   if(!st.events.size && !goodItems().length && st.accuracy===SPEC.accuracy.choices[0]) add("none",SPEC.none.choices[0]);
   if(SEASON_ENTRY) q.push(SEASON_ENTRY+"="+encodeURIComponent(CURRENT));
   return FORM.viewform.replace(/\?.*$/,"") + "?usp=pp_url&" + q.join("&");
